@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLINDS-S2 // VT100</title>
+<style>
+:root{--g:0 0 7px #ffb00059;--b:1px solid #3d2b00}
+*{box-sizing:border-box;font-family:Consolas,'Courier New',monospace}
+body{margin:0;background:radial-gradient(at top,#1a1306,#0a0906 70%) #0a0906;color:#ffb000;font-size:12px;display:flex;justify-content:center;padding:10px 8px 18px}
+body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,#0004 0 1px,transparent 1px 3px)}
+.t{width:100%;max-width:650px;background:#110e08;border:var(--b)}
+.f{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.hd,.mb,.ps,button{font-weight:700}.hd{padding:6px 10px;background:#ffb000;color:#0a0906;font-size:13px}
+.tg{background:#0a0906;color:#ffb000;padding:1px 6px;font-size:11px;margin-left:6px}.tg.d{color:#ffd266}
+.s{padding:8px 10px;border-bottom:var(--b)}.vg,.tl,.ks,.g2,.da{display:grid;gap:5px}
+.vg{grid-template-columns:auto 1fr;gap:10px;align-items:center}@media(max-width:540px){.vg{grid-template-columns:1fr}}
+pre,.mr{user-select:none}pre{margin:0;line-height:1.2}.tl{line-height:1.5;grid-template-columns:46px 1fr;gap:1px 6px}
+.tl b,.dm,.ft,label,.rb{color:#996600;font-size:11px}pre,.tl span,.mb,.ps,button{text-shadow:var(--g)}
+.mv{color:#ffd266;animation:bk .8s steps(2) infinite}@keyframes bk{50%{opacity:.4}}
+.mr,.lg,.pb,button,input,select{background:#0a0906}.mr,button,input,select{border:var(--b);color:#ffb000;outline:none}
+.mr{margin-top:8px;padding:6px 8px;font-size:13px}.mb{cursor:ew-resize;touch-action:none;white-space:pre}.mb span{color:#3d2b00}
+.wn{display:none;margin-top:7px;padding:5px 8px;border:1px solid #ff5522;color:#ff5522;background:#ff552214}
+.ks{grid-template-columns:repeat(4,1fr)}.ks+.ks{margin-top:5px}button{padding:8px 2px;cursor:pointer}
+button:hover,input:focus,select:focus{border-color:#ffb000}button:hover{background:#1f1605}
+button:active,button.on{background:#ffb000;color:#0a0906;text-shadow:none}
+.st{color:#ff5522;border-color:#6b2410;text-shadow:none}.st:hover{border-color:#ff5522;background:#240d06;color:#ff5522}.st:active{background:#ff5522;color:#0a0906}
+button.dm,button.rb{text-shadow:none;font-size:12px}button.dm.on{color:#0a0906}.rb{padding:4px 8px}
+.dr{display:none;background:#0d0b06}.dr.on{display:block}.dt{color:#ffd266;margin-bottom:6px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}
+input,select{display:block;width:100%;margin-top:2px;padding:6px 7px;font-size:16px}
+.da{grid-template-columns:1fr 1fr;margin-top:7px}.da.o{grid-template-columns:1fr}
+.lg{height:160px;overflow-y:auto;padding:7px 10px;line-height:1.4;border-bottom:var(--b);cursor:text}
+.lg div{white-space:pre-wrap}.lg .c{color:#ffd266}.lg .d{color:#996600}.lg .e{color:#ff5522}
+.pb{display:flex;align-items:center;gap:6px;padding:6px 10px}.ps{font-size:13px}
+#i{flex:1;margin:0;border:0;background:0;color:#ffd266;padding:2px 0}.ft{padding:5px 10px;border-top:var(--b)}
+</style>
+</head>
+<body class="crt">
+<div class="t">
+<div class="f hd"><div>VT100 // BLINDS-S2<span id=m class=tg>INIT</span></div><div id=h>LINK: --</div></div>
+<div class=s>
+<div class=vg><pre id=a></pre><div id=l class=tl></div></div>
+<div class="f mr"><span><span id=b class=mb tabindex=0></span><span id=p class=mb></span></span><span class=dm>DRAG BAR OR: goto 50</span></div>
+<div id=w class=wn>!! PWR LOSS MID-MOVE :: NVS RECOVERED :: NUDGE/CAL !!</div>
+</div>
+<div class=s id=k></div>
+<div id=c class="s dr">
+<div class="f dt"><span>+-- MOTOR CONFIG --+</span><button class=rb onclick="dw('c')">[X]</button></div>
+<div class=g2>
+<label>MICROSTEP<select id=fM><option value=1>1/1<option value=2>1/2<option value=4>1/4<option value=8>1/8<option value=16>1/16</select></label>
+<label>FULL STEPS<input id=fS type=number></label>
+<label>DELAY US<input id=fD type=number></label>
+<label>DIRECTION<select id=fI><option value=0>Normal<option value=1>Inverted</select></label>
+</div>
+<div class="da o"><button onclick="sCfg()">[ SAVE MOTOR CFG ]</button></div>
+<div class=da><button class=dm onclick="r('cal closed')">[ CAL 0% CLOSED ]</button><button class=dm onclick="r('cal open')">[ CAL 100% OPEN ]</button></div>
+</div>
+<div id=n class="s dr">
+<div class="f dt"><span>+-- WI-FI 2.4GHZ --+</span><button class=rb onclick="dw('n')">[X]</button></div>
+<div class=g2><label>SSID<input id=fSs placeholder=SSID></label><label>PASSWORD<input id=fPs type=password placeholder=Pass></label></div>
+<div class="da o"><button onclick="sWifi()">[ SAVE WI-FI &amp; REBOOT ]</button></div>
+</div>
+<div id=o class=lg onclick="if(!(''+getSelection()))$('i').focus()"></div>
+<form class=pb onsubmit="sub(event)"><span class=ps>blinds@s2mini:~$</span><input id=i autocomplete=off spellcheck=false placeholder=help><button class=rb type=submit>RUN</button></form>
+<div class="f ft"><span>ESP32-S2 :: A4988 :: RF-433</span><span>TAB | UP/DN | help</span></div>
+</div>
+<script>
+const $=x=>document.getElementById(x),R=Math.round,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),qs=o=>new URLSearchParams(o),CM='open,close,toggle,stop,goto ,nudge ,cal ,microstep ,steps ,delay ,invert ,wifi ,status,cfg,crt,ota,help,clear'.split(',');
+let lv=0,ok=0,pt=0,hs=[],hi=-1,S={state:'partial',percent:50,pos16:6800,fullSteps:850,microstep:1,stepDelayUs:2000,invertDir:false,moving:false,interrupted:false,apMode:false,ip:'192.168.1.42',rssi:-54,uptimeSec:412},M={t:6800,tm:0,b0:Date.now()-412e3};
+const B='#'.repeat(33),H='='.repeat(33),sl=c=>c.repeat(16)+'o'+c.repeat(16),RY='    /     /     /     /     /     /    ';
+const lg=(s,c)=>{const d=document.createElement('div'),e=$('o');if(c)d.className=c;d.textContent=s;e.appendChild(d);if(e.childNodes.length>99)e.firstChild.remove();e.scrollTop=e.scrollHeight;};
+const up=s=>[s/3600,s%3600/60,s%60].map(n=>('0'+(n|0)).slice(-2)).join(':');
+const bar=p=>{const f=R(p/5);$('b').innerHTML='['+'='.repeat(f)+'<span>'+'-'.repeat(20-f)+'</span>]';$('p').textContent=' '+String(p).padStart(3)+'%';};
+$('k').innerHTML="OPEN:r('open')|CLOSE:r('close')|TOGGLE:r('toggle')|STOP:r('stop'):st;-50:r('nudge -50')|-10:r('nudge -10')|+10:r('nudge +10')|+50:r('nudge +50');CFG:dw('c'):dm:bC|WIFI:dw('n'):dm:bW|OTA:ota():dm|CRT:crt():dm on:bT".split(';').map(rw=>'<div class=ks>'+rw.split('|').map(x=>{const[l,fn,c,id]=x.split(':');return`<button${id?' id='+id:''}${c?` class="${c}"`:''} onclick="${fn}">[ ${l} ]</button>`;}).join('')+'</div>').join('');
+function draw(s){if(typeof s.percent!='number')return;S=s;bar(s.percent);const st=s.state.toUpperCase(),tg=st=='OPENING'?st+' >>':st=='CLOSING'?'<< '+st:st,cf=(100-cl(s.percent|0,0,100))/100*6,fl=cf|0,fr=cf-fl,ry=i=>RY.slice(i%3*2,i%3*2+33),o=[('+---[ WINDOW :: '+tg+' ]').padEnd(34,'-')+'+','|'+(!fl&&fr<.15?sl('='):H)+'|'];for(let i=0;i<6;i++)o.push('|'+(!fl&&fr<.15?ry(i):i<fl-1?B:i==fl-1?(fr<.25?sl('#'):B):i==fl&&fr>=.25?sl(fr>.6?'=':'-'):ry(i))+'|');$('a').textContent=o.concat('+'+'-'.repeat(33)+'+').join('\n');const net=(s.apMode?'AP ':'')+s.ip+(s.apMode?'':` (${s.rssi}dBm)`);$('l').innerHTML=`<b>STATE</b><span${s.moving?' class=mv':''}>${st+(s.moving?' *':'')}</span><b>POS</b><span>${s.percent}% (${R(s.pos16/16)}/${s.fullSteps})</span><b>DRV</b><span>1/${s.microstep} @ ${s.stepDelayUs}us</span><b>DIR</b><span>${s.invertDir?'INV':'NORM'}</span><b>NET</b><span>${net}</span><b>UP</b><span id=tu>${up(s.uptimeSec||0)}</span>`;$('h').textContent=(s.apMode?'AP: ':'NET: ')+net;$('w').style.display=s.interrupted?'block':'none';$('m').textContent=lv?'LIVE':'DEMO';$('m').className='tg'+(lv?'':' d');if(!ok){$('fM').value=s.microstep;$('fS').value=s.fullSteps;$('fD').value=s.stepDelayUs;$('fI').value=s.invertDir?1:0;ok=1;}}
+function sync(){const m=S.maxPos16=S.fullSteps*16;S.pos16=cl(R(S.pos16),0,m);S.percent=m?cl(R(S.pos16*100/m),0,100):0;S.uptimeSec=(Date.now()-M.b0)/1e3|0;S.state=S.moving?(M.t>S.pos16?'opening':'closing'):S.percent<=1?'closed':S.percent>=99?'open':'partial';draw(S);}
+const stop=()=>{clearInterval(M.tm);M.tm=0;S.moving=false;M.t=S.pos16;sync();};
+function go(t){t=cl(R(t),0,S.maxPos16);if(t==S.pos16)return sync();M.t=t;S.moving=true;S.interrupted=false;clearInterval(M.tm);const dk=Math.max(16,R(S.maxPos16/40));M.tm=setInterval(()=>{const d=M.t-S.pos16;if(Math.abs(d)<=dk){S.pos16=M.t;stop();lg(`[DONE] ${S.percent}%`,'d');}else{S.pos16+=d>0?dk:-dk;sync();}},60);sync();}
+function sim(u,b){const[ep,qr]=u.slice(5).split('?'),p=qs(b||''),q=qs(qr||''),g=k=>p.get(k),m=S.maxPos16;if(ep=='open')go(m);else if(ep=='close')go(0);else if(ep=='toggle')S.moving?stop():go(S.pos16>=m/2?0:m);else if(ep=='stop')stop();else if(ep=='goto')go(cl(+q.get('percent')||0,0,100)*m/100);else if(ep=='nudge'){let x=S.pos16+cl(+q.get('steps')||0,-2e3,2e3)*16;if(x<0){S.pos16-=x;x=0;}if(x>m){S.pos16=Math.max(0,S.pos16-(x-m));x=m;}go(x);}else if(ep=='calibrate'){S.interrupted=false;const s=q.get('set');if(s=='closed')S.pos16=0;if(s=='open')S.pos16=m;stop();}else if(ep=='config'){if(g('fullSteps'))S.fullSteps=cl(+g('fullSteps'),10,2e4);if([1,2,4,8,16].includes(+g('microstep')))S.microstep=+g('microstep');if(g('delayUs'))S.stepDelayUs=cl(+g('delayUs'),150,5e3);if(g('invertDir')!=null)S.invertDir=/^(1|true)$/.test(g('invertDir'));ok=0;sync();}else if(ep=='wifi'){if(!g('ssid'))throw Error('missing ssid');lg(`[DEMO] Wi-Fi "${g('ssid')}" saved.`,'d');}}
+async function post(u,b){if(!lv)return sim(u,b);const z=await fetch(u,{method:'POST',body:b});if(!z.ok)throw Error('HTTP '+z.status);draw(await z.json());sched();}
+const sched=()=>{clearTimeout(pt);if(lv)pt=setTimeout(poll,S.moving?350:1200);},poll=()=>fetch('/api/status').then(z=>z.json()).then(draw).catch(()=>{}).finally(sched);
+const dw=w=>{for(const[d,b]of[['c','bC'],['n','bW']]){const on=d==w&&!$(d).classList.contains('on');$(d).classList.toggle('on',on);$(b).classList.toggle('on',on);}};
+const crt=()=>{const on=document.body.classList.toggle('crt');$('bT').classList.toggle('on',on);lg('CRT: '+(on?'ON':'OFF'),'d');},ota=()=>lv?(lg('Opening /update...','c'),location.href='/update'):lg('[DEMO] OTA: /update','d');
+const sCfg=()=>post('/api/config',qs({microstep:$('fM').value,fullSteps:$('fS').value,delayUs:$('fD').value,invertDir:$('fI').value})).then(()=>lg('[NVS] Saved'),e=>lg('ERR: '+e.message,'e'));
+const sWifi=()=>{const s=$('fSs').value.trim();if(!s)return lg('ERR: SSID required','e');post('/api/wifi',qs({ssid:s,pass:$('fPs').value})).then(()=>lv&&lg(`[WIFI] Saved "${s}", rebooting`),e=>lg('ERR: '+e.message,'e'));};
+const CF={microstep:['microstep','fM',v=>[1,2,4,8,16].includes(v),'1|2|4|8|16'],steps:['fullSteps','fS',v=>v>=10&&v<=2e4,'10-20000'],delay:['delayUs','fD',v=>v>=150&&v<=5e3,'150-5000']};
+const UI={cfg:()=>dw('c'),config:()=>dw('c'),crt,ota,clear:()=>$('o').innerHTML='',cls:()=>$('o').innerHTML='',help:()=>lg('open|close|toggle|stop | goto <0-100> | nudge <+/-N> | cal <closed|open>\nmicrostep <1..16> | steps <N> | delay <us> | invert <0|1> | wifi <ssid> [pass]\nstatus | cfg | crt | ota | clear','d')};UI['?']=UI.help;
+async function r(raw){const ln=(raw||'').trim();if(!ln)return;lg('blinds@s2mini:~$ '+ln,'c');const a=ln.split(/\s+/),c=a[0].toLowerCase(),x=a[1],y=a.slice(2).join(' '),n=parseInt(x,10),bad=m=>lg('Usage: '+m,'e');try{if(UI[c])UI[c]();else if(/^(open|close|toggle|stop)$/.test(c)){await post('/api/'+c);lg(`[${c.toUpperCase()}] ${S.state} (${S.percent}%)`);}else if(c=='goto'){if(isNaN(n)||n<0||n>100)return bad('goto 0-100');await post('/api/goto?percent='+n);lg(`[MOVE] ${n}%`);}else if(c=='nudge'){if(isNaN(n)||!n||n<-2e3||n>2e3)return bad('nudge +/-N');await post('/api/nudge?steps='+n);lg(`[NUDGE] ${n>0?'+':''}${n}`);}else if(c=='cal'||c=='calibrate'){const v=(x||'').toLowerCase();if(!/^(closed|open)$/.test(v))return bad('cal closed|open');await post('/api/calibrate?set='+v);lg('[CAL] '+v.toUpperCase());}else if(CF[c]){const[k,id,v,u]=CF[c];if(!v(n))return bad(c+' '+u);await post('/api/config',qs({[k]:n}));$(id).value=n;lg(`[NVS] ${k}=${n}`);}else if(c=='invert'){const v=(x||'').toLowerCase();if(!/^(0|1|on|off|true|false)$/.test(v))return bad('invert 0|1');const on=/^(1|on|true)$/.test(v)?1:0;await post('/api/config',qs({invertDir:on}));$('fI').value=on;lg('[NVS] invertDir='+on);}else if(c=='wifi'){if(!x)return bad('wifi ssid [pass]');await post('/api/wifi',qs({ssid:x,pass:y}));if(lv)lg(`[WIFI] Saved "${x}", rebooting`);}else if(c=='status'){lv?await poll():sync();lg(`${S.state} ${S.percent}% pos16=${S.pos16}/${S.maxPos16} stp=${S.fullSteps} 1/${S.microstep} ${S.stepDelayUs}us inv=${+S.invertDir} ip=${S.ip} up=${up(S.uptimeSec||0)}`);}else lg(`Unknown '${c}'. Try 'help'.`,'e');}catch(e){lg('ERR: '+e.message,'e');}}
+const sub=e=>{e.preventDefault();const i=$('i'),v=i.value.trim();if(!v)return;if(hs[hs.length-1]!=v)hs.push(v);hi=hs.length;i.value='';r(v);};
+$('i').onkeydown=e=>{const k=e.key;if(k=='ArrowUp'&&hs.length){e.preventDefault();e.target.value=hs[hi=Math.max(0,hi-1)];}else if(k=='ArrowDown'){e.preventDefault();e.target.value=hs[hi=Math.min(hs.length,hi+1)]||'';}else if(k=='Tab'){e.preventDefault();const m=CM.find(c=>c.startsWith(e.target.value.toLowerCase()));if(m)e.target.value=m;}};
+(()=>{const b=$('b');let d=0,lp=0,f=e=>R(cl((e.clientX-b.getBoundingClientRect().left)/b.offsetWidth,0,1)*20)*5;b.onpointerdown=e=>{d=1;b.setPointerCapture(e.pointerId);bar(lp=f(e));};b.onpointermove=e=>d&&bar(lp=f(e));b.onpointerup=()=>{if(d){d=0;r('goto '+lp);}};b.onkeydown=e=>{const k=/Right|Up/.test(e.key)?5:/Left|Down/.test(e.key)?-5:0;if(k){e.preventDefault();r('goto '+cl(S.percent+k,0,100));}};})();
+(async()=>{lg('VT100 BLINDS CONSOLE v2.0 // ESP32-S2','d');if(location.protocol!='file:'){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),1500),j=await(await fetch('/api/status',{signal:ac.signal})).json();clearTimeout(t);if(typeof j.percent=='number'){lv=1;draw(j);lg(`LIVE (${j.ip}). Type 'help'.`,'d');sched();return;}}catch(e){}}sync();setInterval(()=>{S.uptimeSec=(Date.now()-M.b0)/1e3|0;const e=$('tu');if(e)e.textContent=up(S.uptimeSec);},1e3);lg('DEMO active. Try: open, goto 25, nudge +25, help','d');})();
+</script>
+</body>
+</html>

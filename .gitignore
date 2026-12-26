@@ -1,0 +1,9 @@
+# Build outputs (rebuild with arduino-cli)
+firmware/*/build/
+*.elf
+*.map
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
