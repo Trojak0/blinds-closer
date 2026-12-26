@@ -13,7 +13,7 @@ Upgrades a standalone RF-only stepper blinds opener with power-outage position m
 ## Features
 
 - **Power-Outage Position Persistence (NVS):** Tracks position internally in `1/16`-full-step ticks (`pos16`) stored in ESP32 NVS (`Preferences`, namespace `blinds`), with **500 ms mid-move checkpointing** and a dirty `moving` flag. If power drops mid-stroke, the controller boots with the last saved position and displays an interruption notice so you can nudge/re-zero if needed.
-- **Web Dashboard & Selectable Themes:** Lightweight single-file web UI served directly from ESP32-S2 flash (`http://blinds.local`), featuring the v2.x **OBSBOT-style terminal web UI** plus selectable theme previews in [`docs/themes/`](docs/themes/) (and the classic dark card UI archived in [`backups/v2_card_ui/`](backups/v2_card_ui/)).
+- **Web Dashboard & Selectable Themes:** Lightweight single-file web UI served directly from ESP32-S2 flash (`http://blinds.local`). The active **`Theme A — OBSBOT Terminal`** (`BLINDS terminal`) features a **vertical-slat** monochrome visualizer, collapsible **`[z] calibration`** submenu (with inline help explaining nudge, origin calibration, microstepping, step count, step delay, and direction inversion), collapsible **`[w] wifi & firmware`** submenu, touchscreen-friendly controls for iPhone/mobile, and pure `-` ASCII formatting. Additional theme previews live in [`docs/themes/`](docs/themes/) (and the classic dark card UI is archived in [`backups/v2_card_ui/`](backups/v2_card_ui/)).
 - **Offline Debounced RF Remote:** 50 ms debounced rising-edge detection on `GPIO33` works with zero Wi-Fi (even during boot Wi-Fi association). Pressing the remote while idle toggles open/close; pressing it **mid-move immediately stops** the blinds.
 - **Fixed Microstepping & High-Torque Defaults:** Fixes the original firmware's `pinMode(3/5/7, HIGH)` bug so A4988 microstepping (`1/1`, `1/2`, `1/4`, `1/8`, `1/16`) works reliably, while preserving **1/1 full-step @ 2000 µs/step (500 Hz)** as the default for maximum torque on heavy blinds.
 - **Resilient 2.4 GHz Wi-Fi (`AP_STA` + 15 dBm TX Cap):** Connects to 2.4 GHz Wi-Fi with mDNS (`http://blinds.local`). If the router is unreachable, falls back to `Blinds-Setup` (`http://192.168.4.1`) in `WIFI_AP_STA` mode while retrying home Wi-Fi every 20 s in the background and shutting down the AP automatically once reconnected. TX power is capped at **15 dBm** to prevent brownouts on the 5 V buck converter.
@@ -21,6 +21,28 @@ Upgrades a standalone RF-only stepper blinds opener with power-outage position m
 - **Web OTA (`/update`) & USB Serial CLI:** Flash new `.bin` builds from a browser or `curl` without touching the hardware, or debug/provision over native ESP32-S2 USB CDC at `115200` baud.
 - **Zero-Exposure Remote Control via Tailscale:** Reach `http://192.168.0.x` from anywhere using a Tailscale subnet router (`192.168.0.0/24`) on a Windows 11 VM or HexOS host — no port forwarding or cloud accounts required.
 - **Verified Backups:** Includes a full 4 MB stock flash dump ([`backups/s2mini_flash_4MB_original.bin`](backups/README.md)) and the archived v2 card UI firmware ([`backups/v2_card_ui/`](backups/v2_card_ui/)).
+
+---
+
+## Terminal UI Themes
+
+Standalone interactive previews for all three terminal-inspired web UIs are available in [`docs/themes/`](docs/themes/) (the archived classic card UI is preserved in [`backups/v2_card_ui/`](backups/v2_card_ui/)).
+
+### Theme A — OBSBOT Terminal *(Active Default)*
+
+The active **`BLINDS terminal`** UI embedded in [`firmware/blinds_closer/blinds_closer.ino`](firmware/blinds_closer/blinds_closer.ino) uses a monochrome **vertical-slat** visualizer, pure `-` ASCII formatting, and touchscreen-friendly controls tuned for iPhone/mobile alongside desktop keyboard shortcuts. Advanced tools stay neatly tucked into two collapsible submenus:
+
+- **`[z] calibration`:** Nudge (`-50`, `-10`, `+10`, `+50` full steps), origin calibration (`set-closed` / `set-open`), microstepping (`1/1`–`1/16`), step count, step delay, and direction inversion — with inline help explaining every setting.
+- **`[w] wifi & firmware`:** 2.4 GHz Wi-Fi credential provisioning and direct access to Web OTA (`/update`).
+
+[![Theme A — OBSBOT Terminal](docs/themes/theme_a_obsbot.png)](docs/themes/theme_a_obsbot.html)
+
+### Alternate Themes
+
+| Theme B — Telemetry TUI | Theme C — Amber VT100 |
+| :---: | :---: |
+| [![Theme B — Telemetry TUI](docs/themes/theme_b_tui.png)](docs/themes/theme_b_tui.html) | [![Theme C — Amber VT100](docs/themes/theme_c_amber.png)](docs/themes/theme_c_amber.html) |
+| Split telemetry dashboard, live event log, and tabbed motor/Wi-Fi/OTA panels ([`theme_b_tui.html`](docs/themes/theme_b_tui.html)) | Amber phosphor VT100 terminal with CRT scanlines, interactive prompt, and config drawers ([`theme_c_amber.html`](docs/themes/theme_c_amber.html)) |
 
 ---
 
@@ -63,7 +85,7 @@ If no Wi-Fi credentials are stored in NVS (or the configured router is unavailab
 
 1. Power on the controller. It creates an open AP named **`Blinds-Setup`**.
 2. Connect your phone or laptop to **`Blinds-Setup`** and open **`http://192.168.4.1`**.
-3. Enter your **2.4 GHz** Wi-Fi SSID and password (ESP32-S2 does not support 5 GHz Wi-Fi or Bluetooth) and click **Save Wi-Fi & Reboot**.
+3. Open the collapsible **`[w] wifi & firmware`** submenu, enter your **2.4 GHz** Wi-Fi SSID and password (ESP32-S2 does not support 5 GHz Wi-Fi or Bluetooth), and save & reboot.
 4. Once connected to your LAN, open **`http://blinds.local`** (or the device's LAN IP, e.g. `http://192.168.0.x`).
 
 Alternatively, provision Wi-Fi over USB Serial (`115200` baud):
@@ -74,10 +96,10 @@ wifi YourWiFi YourPassword
 
 ### 2. Calibrate Open & Closed Endpoints
 
-1. Use the **Nudge** controls (`-50`, `-10`, `+10`, `+50` full steps) to move the blinds to the fully closed position.
-2. Click **Mark Current = Closed (0%)** (`POST /api/calibrate?set=closed`).
+1. Expand the collapsible **`[z] calibration`** submenu (which includes inline help for each control) and use the **Nudge** controls (`-50`, `-10`, `+10`, `+50` full steps) to move the blinds to the fully closed position.
+2. Mark the closed origin (`set-closed` / `POST /api/calibrate?set=closed`).
 3. Click **Open** (or adjust **Full Steps**, default `850`) and nudge until the blinds reach the exact fully open stop.
-4. Click **Mark Current = Open (100%)** (`POST /api/calibrate?set=open`) and save **Full Steps** if changed.
+4. Mark the open origin (`set-open` / `POST /api/calibrate?set=open`) and save **Full Steps** if changed.
 
 ---
 
